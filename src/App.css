@@ -1,0 +1,58 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #1a0e04;
+  color: #f2e8d0;
+  font-family: 'IM Fell English', serif;
+  min-height: 100vh;
+}
+
+.app-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 32px 24px 48px;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.app-header h1 {
+  font-family: 'Cinzel', serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #f2e8d0;
+  margin-bottom: 8px;
+}
+
+.app-header p {
+  font-family: 'IM Fell English', serif;
+  font-style: italic;
+  font-size: 14px;
+  color: #c9a84c;
+  opacity: 0.85;
+  letter-spacing: 0.04em;
+}
+
+.app-main {
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+/* Territory hover highlight */
+.map-wrapper svg path[onClick],
+.map-wrapper svg path[onClick]:hover {
+  transition: opacity 0.2s, filter 0.2s;
+}
+.map-wrapper svg path[onClick]:hover {
+  opacity: 0.82;
+  filter: brightness(1.12);
+}

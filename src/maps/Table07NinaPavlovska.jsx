@@ -1,0 +1,492 @@
+import { useState } from 'react'
+import './maps.css'
+
+const LANDMARK_DATA = {
+  'opacity-wall': {
+    tag: 'Landmark 1 · West Wall',
+    title: 'The Opacity Wall',
+    desc: 'Where resistance lives. Not irrational — a reasonable response to not knowing what is on the other side. When people do not understand what AI can and cannot do, it feels limitless and hard to control. The wall is not the problem. Not knowing what it is protecting against is.',
+    quote: '"When people do not understand what AI can and cannot do, it can feel limitless and hard to control. The resistance is not irrational, it is a reasonable response to opacity."',
+    tension: 'The Opacity Wall is built from the outside in — by opaque systems, unexplained decisions, and tools deployed without context. It cannot be demolished by instruction. Only by understanding.'
+  },
+  'craft-landscape': {
+    tag: 'Landmark 2 · Central Territory',
+    title: 'The Craft Landscape',
+    desc: 'The ideation. The execution. The messy craft of making something. AI does not just change the output — it changes the experience of being here. The grief on this map is about this place. Someone was spending equal time doing the work from scratch alongside the AI output. That is not inefficiency. That is protection.',
+    quote: '"The ideation. The execution. The messy craft of it. AI doesn\'t just change the output, it changes the experience of making something."',
+    tension: 'The Craft Landscape is not just a place of production. It is a place of identity. When AI changes how you work here, it changes who you are while working. That loss is real and it kept surfacing across every table.'
+  },
+  'scratch-path': {
+    tag: 'Landmark 3 · Parallel Path',
+    title: 'The Scratch Path',
+    desc: 'Someone in the room was walking it alongside the AI route. Taking longer. Doing the work from scratch next to the AI output. Not because they did not trust AI. Because they were not ready to let go of the making. That is not inefficiency. That is protection. This path should be on the map.',
+    quote: '"Someone in the room was spending equal time doing the work from scratch alongside the AI output. That\'s not inefficiency. That\'s protection."',
+    tension: 'The Scratch Path is slower. It is also the path where something is being preserved that the faster route cannot carry. The question is not whether to keep walking it — it is knowing why you are.'
+  },
+  'gymnasium': {
+    tag: 'Landmark 4 · Center-East Building',
+    title: 'The Critical Thinking Gymnasium',
+    desc: 'A muscle. Needs use to stay strong. Currently at risk of going unvisited. If everyone defers to the AI oracle for answers, the capacity for thinking things through atrophies. The gymnasium does not close suddenly — it just gets visited less and less until the equipment rusts.',
+    quote: '"The fear that AI becomes the authority, the oracle everyone defers to. And that over time, the muscle of thinking things through atrophies."',
+    tension: 'The Critical Thinking Gymnasium is open. The question is whether anyone is going. Efficiency culture makes skipping it feel rational. It is not.'
+  },
+  'oracle': {
+    tag: 'Landmark 5 · Center-North · Glowing',
+    title: 'The Oracle',
+    desc: 'Where everyone defers. When every answer comes from the same source, the diversity of thinking that makes good decisions possible starts to disappear. The Oracle is not wrong per se — it is dangerous at scale. When everyone consults the same oracle, the map starts to look the same for everyone.',
+    quote: '"If everyone defers to the same AI oracle, we lose the diversity of thinking that makes good decisions possible. That\'s not a productivity problem. It\'s a civilisational one."',
+    tension: 'The Oracle is not evil. It is magnetic. The problem is not using it — it is only using it. Monoculture of thought is not a productivity metric. It does not show up in dashboards until it is too late.'
+  },
+  'naming-place': {
+    tag: 'Landmark 6 · East Clearing',
+    title: 'The Naming Place',
+    desc: 'The most important clearing on this map. Understanding what is actually being protected — the craft, the critical thinking, the identity — is already here. Naming it is not the same as solving it. But it is the right place to start. The resistance stops looking like a problem to fix once you understand what it is protecting.',
+    quote: '"The resistance was not just about AI. It was about what people did not want to lose. Naming that is not the same as solving it, but it is the right place to start." — Nina Pavlovska',
+    tension: 'The Naming Place requires sitting with discomfort long enough to understand it. Most change programmes skip it entirely. That is why the resistance keeps returning.'
+  },
+  'monoculture-flatland': {
+    tag: 'Landmark 7 · South Warning Zone',
+    title: 'The Monoculture Flatland',
+    desc: 'What happens when everyone defers to the same oracle. The diversity of thinking that makes good decisions possible disappears. The flatland spreads slowly and silently. From a distance it looks like alignment. Up close it is the absence of difference.',
+    quote: '"If everyone defers to the same AI oracle, we lose the diversity of thinking that makes good decisions possible. That\'s not a productivity problem. It\'s a civilisational one."',
+    tension: 'The Monoculture Flatland is not the result of bad intentions. It is the result of convenience compounded over time. The antidote is not less AI — it is more deliberate thought about when and why.'
+  }
+}
+
+export function Table07NinaPavlovska() {
+  const [activePin, setActivePin] = useState(null)
+  const openSidebar = (id) => setActivePin(id)
+  const closeSidebar = () => setActivePin(null)
+  const d = activePin ? LANDMARK_DATA[activePin] : null
+
+  return (
+    <div className="map-wrapper">
+      <svg id="map-svg" viewBox="0 0 1100 740" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Slightly darker parchment for introspective tone -->
+          <filter id="parchment-texture" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" result="noise"/>
+            <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise"/>
+            <feBlend in="SourceGraphic" in2="grayNoise" mode="multiply" result="blend"/>
+            <feComposite in="blend" in2="SourceGraphic" operator="in"/>
+          </filter>
+          <filter id="pin-shadow">
+            <feDropShadow dx="1" dy="2" stdDeviation="2" floodColor="#000" floodOpacity="0.4"/>
+          </filter>
+          <filter id="oracle-glow">
+            <feGaussianBlur stdDeviation="10" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="naming-glow">
+            <feGaussianBlur stdDeviation="6" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="stone-rough" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="turbulence" baseFrequency="0.9" numOctaves="3" result="noise"/>
+            <feColorMatrix type="saturate" values="0" in="noise" result="gray"/>
+            <feBlend in="SourceGraphic" in2="gray" mode="multiply"/>
+          </filter>
+          <!-- Darker vignette for interior mood -->
+          <radialGradient id="vignette" cx="50%" cy="50%" r="65%">
+            <stop offset="50%" stopColor="transparent"/>
+            <stop offset="100%" stopColor="#100a02" stopOpacity="0.62"/>
+          </radialGradient>
+          <radialGradient id="oracle-radial" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#f8f0a0" stopOpacity="0.9"/>
+            <stop offset="50%" stopColor="#e0c040" stopOpacity="0.45"/>
+            <stop offset="100%" stopColor="#c09010" stopOpacity="0"/>
+          </radialGradient>
+          <radialGradient id="naming-radial" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.8"/>
+            <stop offset="60%" stopColor="#f0e8d0" stopOpacity="0.4"/>
+            <stop offset="100%" stopColor="#e0d0a8" stopOpacity="0"/>
+          </radialGradient>
+          <!-- Stone wall pattern -->
+          <pattern id="stone-wall" x="0" y="0" width="30" height="20" patternUnits="userSpaceOnUse">
+            <rect width="30" height="20" fill="#7a7060"/>
+            <rect x="0" y="0" width="28" height="9" fill="#8a8070" stroke="#5a5040" strokeWidth="0.5"/>
+            <rect x="2" y="11" width="26" height="8" fill="#828065" stroke="#5a5040" strokeWidth="0.5"/>
+            <line x1="14" y1="0" x2="14" y2="10" stroke="#5a5040" strokeWidth="0.5"/>
+          </pattern>
+          <!-- Forest texture for Craft Landscape -->
+          <pattern id="forest-trees" x="0" y="0" width="20" height="22" patternUnits="userSpaceOnUse">
+            <polygon points="10,2 4,18 16,18" fill="#3a5a28" opacity="0.55"/>
+            <rect x="9" y="18" width="3" height="4" fill="#5a3810" opacity="0.5"/>
+          </pattern>
+          <!-- Flat monoculture lines -->
+          <pattern id="mono-lines" x="0" y="0" width="25" height="10" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="9" x2="25" y2="9" stroke="#a8a088" strokeWidth="0.4" opacity="0.4"/>
+          </pattern>
+          <!-- Craft landscape dots (rich, varied) -->
+          <pattern id="craft-dots" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse">
+            <circle cx="6" cy="6" r="1.5" fill="#6a8a40" opacity="0.3"/>
+          </pattern>
+          <!-- Gymnasium hatch -->
+          <pattern id="gym-hatch" x="0" y="0" width="6" height="6" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="6" x2="6" y2="0" stroke="#8a6828" strokeWidth="0.5" opacity="0.4"/>
+          </pattern>
+        </defs>
+      
+        <!-- ===== DARKER PARCHMENT BASE (introspective) ===== -->
+        <rect width="1100" height="740" fill="#e8dcc0"/>
+        <rect width="1100" height="740" fill="url(#parchment-texture)" opacity="0.22"/>
+        <!-- Slight overall darkening -->
+        <rect width="1100" height="740" fill="#2a1808" opacity="0.08"/>
+      
+        <!-- ===== DECORATIVE BORDER ===== -->
+        <rect x="14" y="14" width="1072" height="712" fill="none" stroke="#6a5010" strokeWidth="2.5"/>
+        <rect x="20" y="20" width="1060" height="700" fill="none" stroke="#6a5010" strokeWidth="0.8" strokeDasharray="4,3"/>
+        <g stroke="#6a5010" strokeWidth="1.2" fill="none">
+          <path d="M14 14 L40 14 M14 14 L14 40"/>
+          <path d="M1086 14 L1060 14 M1086 14 L1086 40"/>
+          <path d="M14 726 L40 726 M14 726 L14 700"/>
+          <path d="M1086 726 L1060 726 M1086 726 L1086 700"/>
+          <circle cx="14"   cy="14"  r="4" fill="#6a5010"/>
+          <circle cx="1086" cy="14"  r="4" fill="#6a5010"/>
+          <circle cx="14"   cy="726" r="4" fill="#6a5010"/>
+          <circle cx="1086" cy="726" r="4" fill="#6a5010"/>
+        </g>
+      
+        <!-- ===== LANDMASS ===== -->
+        <path d="M50 115 Q172 78 358 88 Q538 70 705 90 Q868 78 978 128 Q1052 162 1060 250 Q1072 340 1050 440 Q1024 524 950 570 Q860 618 712 632 Q548 648 382 630 Q226 614 126 570 Q52 530 40 442 Q24 338 40 228 Q43 160 50 115 Z"
+          fill="#c8bc98" stroke="#8a7030" strokeWidth="1.2"/>
+      
+        <!-- ===== MONOCULTURE FLATLAND (south — pale, uniform) ===== -->
+        <path d="M85 535 Q215 512 395 522 Q555 528 700 520 Q840 512 965 528 Q952 570 860 618 Q712 632 548 648 Q382 630 226 614 Q126 570 85 535 Z"
+          fill="#d8d0b0" opacity="0.9"/>
+        <path d="M85 535 Q215 512 395 522 Q555 528 700 520 Q840 512 965 528 Q952 570 860 618 Q712 632 548 648 Q382 630 226 614 Q126 570 85 535 Z"
+          fill="url(#mono-lines)"/>
+        <!-- Unsettling uniformity lines -->
+        <g stroke="#a8a080" strokeWidth="0.5" opacity="0.28">
+          <line x1="90"  y1="542" x2="958" y2="534"/>
+          <line x1="98"  y1="556" x2="950" y2="548"/>
+          <line x1="108" y1="570" x2="940" y2="563"/>
+          <line x1="122" y1="584" x2="925" y2="578"/>
+          <line x1="142" y1="598" x2="905" y2="593"/>
+        </g>
+        <text x="530" y="565" fontFamily="'IM Fell English', serif" fontStyle="italic" fontSize="10" fill="#7a7858" textAnchor="middle" opacity="0.58">from a distance it looks like alignment</text>
+      
+        <!-- ===== CRAFT LANDSCAPE (center — richest, most textured terrain) ===== -->
+        <!-- Forest hills base -->
+        <ellipse cx="470" cy="330" rx="230" ry="165" fill="#8aaa60" opacity="0.42"/>
+        <ellipse cx="470" cy="330" rx="230" ry="165" fill="url(#craft-dots)"/>
+        <!-- Forest overlay — trees -->
+        <ellipse cx="470" cy="330" rx="215" ry="152" fill="url(#forest-trees)" opacity="0.5"/>
+        <!-- Rolling hills within -->
+        <ellipse cx="410" cy="295" rx="80" ry="55" fill="#7aa050" opacity="0.4"/>
+        <ellipse cx="510" cy="310" rx="70" ry="48" fill="#8ab060" opacity="0.35"/>
+        <ellipse cx="470" cy="370" rx="90" ry="60" fill="#6a9040" opacity="0.38"/>
+        <!-- Warmth layer -->
+        <ellipse cx="460" cy="325" rx="170" ry="120" fill="#c09038" opacity="0.08"/>
+        <!-- Individual trees -->
+        <g fill="#2a4a18" opacity="0.65">
+          <polygon points="355,290 346,318 364,318"/>
+          <polygon points="370,275 361,303 379,303"/>
+          <polygon points="390,268 381,295 399,295"/>
+          <polygon points="408,262 399,290 417,290"/>
+          <polygon points="430,258 421,285 439,285"/>
+          <polygon points="455,255 446,282 464,282"/>
+          <polygon points="478,258 469,286 487,286"/>
+          <polygon points="500,262 491,290 509,290"/>
+          <polygon points="520,270 511,298 529,298"/>
+          <polygon points="540,282 531,310 549,310"/>
+          <polygon points="558,295 549,323 567,323"/>
+          <polygon points="570,312 561,340 579,340"/>
+          <polygon points="565,335 556,363 574,363"/>
+          <polygon points="550,358 541,386 559,386"/>
+          <polygon points="350,340 341,368 359,368"/>
+          <polygon points="362,368 353,396 371,396"/>
+          <polygon points="388,390 379,418 397,418"/>
+          <polygon points="415,405 406,433 424,433"/>
+          <polygon points="445,412 436,440 454,440"/>
+        </g>
+        <!-- Tree trunks -->
+        <g stroke="#5a3810" strokeWidth="1.2" opacity="0.4">
+          <line x1="355" y1="318" x2="355" y2="325"/>
+          <line x1="390" y1="295" x2="390" y2="302"/>
+          <line x1="430" y1="285" x2="430" y2="292"/>
+          <line x1="478" y1="282" x2="478" y2="289"/>
+          <line x1="540" y1="310" x2="540" y2="317"/>
+          <line x1="565" y1="340" x2="565" y2="347"/>
+          <line x1="350" y1="368" x2="350" y2="375"/>
+          <line x1="415" y1="433" x2="415" y2="440"/>
+        </g>
+        <!-- Craft richness: small detail marks -->
+        <g stroke="#5a7a30" strokeWidth="0.6" fill="none" opacity="0.3">
+          <circle cx="430" cy="340" r="12"/>
+          <circle cx="490" cy="355" r="10"/>
+          <circle cx="460" cy="300" r="14"/>
+        </g>
+      
+        <!-- ===== OPACITY WALL (west edge — imposing stone) ===== -->
+        <rect x="38" y="115" width="52" height="515" fill="url(#stone-wall)" stroke="#4a4030" strokeWidth="2" filter="url(#stone-rough)"/>
+        <!-- Wall crenellation top -->
+        <g fill="#8a8070" stroke="#4a4030" strokeWidth="0.8">
+          <rect x="38"  y="100" width="14" height="18"/>
+          <rect x="56"  y="100" width="14" height="18"/>
+          <rect x="74"  y="100" width="14" height="18"/>
+        </g>
+        <!-- Wall shadow -->
+        <rect x="90" y="115" width="12" height="515" fill="#1a0e04" opacity="0.18"/>
+        <!-- Wall crack -->
+        <path d="M60 200 L57 240 L62 280 L58 320" stroke="#2a1808" strokeWidth="1" fill="none" opacity="0.35"/>
+        <!-- "What is on the other side?" -->
+        <text x="66" y="640" fontFamily="'IM Fell English', serif" fontStyle="italic" fontSize="9" fill="#e8dcc0" textAnchor="middle" opacity="0.55" transform="rotate(-90,66,640)">what is on the other side?</text>
+      
+        <!-- ===== THE ORACLE (center-north — towering, glowing, magnetic) ===== -->
+        <!-- Radial glow -->
+        <ellipse cx="560" cy="195" rx="130" ry="105" fill="url(#oracle-radial)" filter="url(#oracle-glow)" opacity="0.85"/>
+        <!-- Second glow ring -->
+        <ellipse cx="560" cy="195" rx="90" ry="72" fill="#f8e878" opacity="0.18"/>
+        <!-- Tower base -->
+        <rect x="536" y="225" width="48" height="55" fill="#d4b030" stroke="#8b6010" strokeWidth="1.5"/>
+        <!-- Tower middle -->
+        <rect x="543" y="175" width="34" height="52" fill="#e0c040" stroke="#8b6010" strokeWidth="1.2"/>
+        <!-- Tower top spire -->
+        <polygon points="560,120 548,178 572,178" fill="#f0d050" stroke="#8b6010" strokeWidth="1"/>
+        <!-- Battlements -->
+        <g fill="#d4b030" stroke="#8b6010" strokeWidth="0.8">
+          <rect x="543" y="165" width="9" height="12"/>
+          <rect x="556" y="165" width="9" height="12"/>
+          <rect x="569" y="165" width="9" height="12"/>
+        </g>
+        <!-- Oracle eye / window (the all-seeing quality) -->
+        <ellipse cx="560" cy="205" rx="12" ry="8" fill="#2a1808" stroke="#f0d050" strokeWidth="1.2"/>
+        <ellipse cx="560" cy="205" rx="6" ry="4" fill="#f8e050" opacity="0.7"/>
+        <!-- Magnetic pull lines -->
+        <g stroke="#d4a020" strokeWidth="0.7" fill="none" opacity="0.3" strokeDasharray="3,3">
+          <path d="M350 260 Q430 240 520 215"/>
+          <path d="M310 320 Q390 305 525 230"/>
+          <path d="M700 250 Q640 230 590 215"/>
+          <path d="M750 310 Q690 295 595 240"/>
+        </g>
+        <!-- "everyone defers here" label -->
+        <text x="560" y="152" fontFamily="'IM Fell English', serif" fontStyle="italic" fontSize="9" fill="#8b6010" textAnchor="middle" opacity="0.65">everyone defers here</text>
+      
+        <!-- ===== CRITICAL THINKING GYMNASIUM (center-east — sturdy, slightly worn) ===== -->
+        <rect x="740" y="282" width="72" height="58" fill="#b09040" stroke="#7a6020" strokeWidth="1.4" filter="url(#gym-hatch)"/>
+        <rect x="740" y="282" width="72" height="58" fill="url(#gym-hatch)"/>
+        <polygon points="740,282 776,258 812,282" fill="#9a7828" stroke="#7a6020" strokeWidth="1.2"/>
+        <!-- Worn windows -->
+        <rect x="748" y="302" width="14" height="16" fill="#d4c080" opacity="0.55" rx="1" stroke="#7a6020" strokeWidth="0.5"/>
+        <rect x="770" y="302" width="14" height="16" fill="#c8b070" opacity="0.5" rx="1" stroke="#7a6020" strokeWidth="0.5"/>
+        <rect x="792" y="302" width="12" height="16" fill="#c0a860" opacity="0.45" rx="1" stroke="#7a6020" strokeWidth="0.5"/>
+        <!-- Door -->
+        <rect x="762" y="322" width="14" height="18" fill="#5a3810" rx="1"/>
+        <!-- Slightly worn sign -->
+        <rect x="749" y="268" width="54" height="14" fill="#e8d890" stroke="#a08020" strokeWidth="0.7" rx="1"/>
+        <text x="776" y="278" fontFamily="'Cinzel', serif" fontSize="7" fill="#5a3810" textAnchor="middle" fontWeight="700">GYMNASIUM</text>
+        <!-- Rust marks on equipment suggestion (window bars fading) -->
+        <line x1="751" y1="302" x2="751" y2="318" stroke="#8a6020" strokeWidth="0.8" opacity="0.35"/>
+        <line x1="760" y1="302" x2="760" y2="318" stroke="#8a6020" strokeWidth="0.8" opacity="0.3"/>
+        <!-- "at risk" annotation -->
+        <text x="776" y="352" fontFamily="'IM Fell English', serif" fontStyle="italic" fontSize="9" fill="#c0392b" textAnchor="middle" opacity="0.65">open — but visited less</text>
+      
+        <!-- ===== NAMING PLACE (east — clearing, light, calm) ===== -->
+        <!-- Light clearing glow -->
+        <ellipse cx="930" cy="370" rx="115" ry="90" fill="url(#naming-radial)" filter="url(#naming-glow)" opacity="0.85"/>
+        <!-- Clearing ground -->
+        <ellipse cx="930" cy="370" rx="90" ry="70" fill="#f0e8d0" opacity="0.7" stroke="#c9a84c" strokeWidth="1.2" strokeDasharray="5,4"/>
+        <ellipse cx="930" cy="370" rx="68" ry="52" fill="#f8f4ec" opacity="0.5"/>
+        <!-- Light rays suggestion -->
+        <g stroke="#e0c850" strokeWidth="0.7" opacity="0.2">
+          <line x1="930" y1="302" x2="930" y2="280"/>
+          <line x1="960" y1="312" x2="978" y2="296"/>
+          <line x1="970" y1="345" x2="992" y2="342"/>
+          <line x1="900" y1="312" x2="882" y2="296"/>
+          <line x1="890" y1="345" x2="868" y2="342"/>
+        </g>
+        <!-- Center marker -->
+        <circle cx="930" cy="370" r="8" fill="#c9a84c" opacity="0.4"/>
+        <circle cx="930" cy="370" r="4" fill="#c9a84c" opacity="0.6"/>
+        <!-- Text inside -->
+        <text x="930" y="367" fontFamily="'IM Fell English', serif" fontStyle="italic" fontSize="10" fill="#6a4e20" textAnchor="middle" opacity="0.7">start here</text>
+      
+        <!-- ===== SCRATCH PATH (narrow, parallel, hand-drawn alongside main road) ===== -->
+        <!-- Main route (fast, magnetic — drawn first as reference) -->
+        <path d="M102 335 Q180 330 255 328 Q320 326 370 322 Q420 318 460 316 Q490 314 520 314"
+          stroke="#8b6914" strokeWidth="2.5" fill="none" opacity="0.55"/>
+        <path d="M520 314 Q545 310 560 285 Q570 268 562 245"
+          stroke="#8b6914" strokeWidth="2.5" fill="none" opacity="0.55"/>
+        <!-- Arrow to oracle -->
+        <polygon points="562,245 555,258 569,258" fill="#8b6914" opacity="0.55"/>
+      
+        <!-- Scratch Path — parallel, narrower, slightly above main road, hand-drawn feel -->
+        <path d="M102 310 Q183 304 258 301 Q324 298 372 293 Q422 288 462 284 Q492 281 524 279"
+          stroke="#5a3e1b" strokeWidth="1.2" fill="none" strokeDasharray="6,3" opacity="0.7"/>
+        <!-- Hand-drawn quality: slight wobble via multiple short segments -->
+        <path d="M524 279 Q542 272 555 260 Q564 250 561 235"
+          stroke="#5a3e1b" strokeWidth="1.2" fill="none" strokeDasharray="5,3" opacity="0.65"/>
+        <!-- "Scratch Path" label along it -->
+        <text x="340" y="278" fontFamily="'IM Fell English', serif" fontStyle="italic" fontSize="9" fill="#5a3e1b" textAnchor="middle" opacity="0.72" transform="rotate(-2,340,278)">The Scratch Path ↑ slower · deliberate · protective</text>
+      
+        <!-- Route: Gymnasium → Naming Place -->
+        <path d="M814 320 Q855 335 885 348 Q906 358 918 362"
+          stroke="#7a9050" strokeWidth="1.8" fill="none" strokeDasharray="8,5" opacity="0.6"/>
+        <polygon points="918,362 905,356 905,368" fill="#7a9050" opacity="0.6"/>
+      
+        <!-- Warning path south → Monoculture Flatland (from Oracle base) -->
+        <path d="M558 280 Q554 360 545 430 Q538 475 530 522"
+          stroke="#c0392b" strokeWidth="1.5" fill="none" strokeDasharray="7,5" opacity="0.5"/>
+        <polygon points="530,522 524,509 536,509" fill="#c0392b" opacity="0.5"/>
+        <text x="570" y="415" fontFamily="'IM Fell English', serif" fontStyle="italic" fontSize="9" fill="#c0392b" textAnchor="start" opacity="0.6">at scale →</text>
+      
+        <!-- Return path: Naming Place → Craft Landscape -->
+        <path d="M852 388 Q800 395 750 400 Q700 404 660 400 Q620 395 595 385 Q580 378 570 368"
+          stroke="#5a8028" strokeWidth="1.5" fill="none" strokeDasharray="7,5" opacity="0.55"/>
+        <polygon points="570,368 580,358 582,372" fill="#5a8028" opacity="0.55"/>
+        <!-- Label on return path -->
+        <text x="715" y="418" fontFamily="'IM Fell English', serif" fontStyle="italic" fontSize="9" fill="#5a8028" textAnchor="middle" opacity="0.6">understanding feeds the making</text>
+      
+        <!-- One-way sign on flatland path (no return) -->
+        <rect x="505" y="488" width="62" height="18" fill="#f5e8b0" stroke="#c0392b" strokeWidth="0.8" rx="2"/>
+        <text x="536" y="501" fontFamily="'IM Fell English', serif" fontStyle="italic" fontSize="9" fill="#8b0000" textAnchor="middle">one-way drift</text>
+      
+        <!-- ===== VIGNETTE (darker for interior mood) ===== -->
+        <rect width="1100" height="740" fill="url(#vignette)"/>
+      
+        <!-- ===== MAP TITLE ===== -->
+        <text x="550" y="50" fontFamily="'Cinzel', serif" fontSize="26" fontWeight="700" fill="#2c1a06" textAnchor="middle" letterSpacing="2">The Interior</text>
+        <text x="550" y="70" fontFamily="'IM Fell English', serif" fontStyle="italic" fontSize="12.5" fill="#5a3e1b" textAnchor="middle">Table VII · Nina Pavlovska · What is the version of yourself that resists AI trying to protect?</text>
+        <line x1="160" y1="79" x2="940" y2="79" stroke="#6a5010" strokeWidth="0.8" opacity="0.5"/>
+      
+        <!-- ===== LANDMARK LABELS (panels above/below each pin) ===== -->
+      
+        <!-- Opacity Wall — pin at (108,218), label well above (near left border) -->
+        <rect x="26" y="78" width="120" height="32" rx="2" fill="#e8dcc0" fillOpacity="0.9" stroke="#6a5010" strokeWidth="0.7"/>
+        <text x="86" y="92" fontFamily="'Cinzel', serif" fontSize="9" fontWeight="700" fill="#2c1a06" textAnchor="middle">Opacity</text>
+        <text x="86" y="105" fontFamily="'Cinzel', serif" fontSize="9" fontWeight="700" fill="#2c1a06" textAnchor="middle">Wall</text>
+      
+        <!-- The Craft Landscape — pin at (468,168), label above -->
+        <rect x="378" y="126" width="180" height="32" rx="2" fill="#e8dcc0" fillOpacity="0.9" stroke="#6a5010" strokeWidth="0.7"/>
+        <text x="468" y="140" fontFamily="'Cinzel', serif" fontSize="11" fontWeight="700" fill="#2c1a06" textAnchor="middle">The Craft</text>
+        <text x="468" y="153" fontFamily="'Cinzel', serif" fontSize="11" fontWeight="700" fill="#2c1a06" textAnchor="middle">Landscape</text>
+      
+        <!-- The Oracle — pin at (560,95), label above -->
+        <rect x="478" y="54" width="164" height="19" rx="2" fill="#e8dcc0" fillOpacity="0.9" stroke="#6a5010" strokeWidth="0.7"/>
+        <text x="560" y="68" fontFamily="'Cinzel', serif" fontSize="11" fontWeight="700" fill="#2c1a06" textAnchor="middle">The Oracle</text>
+      
+        <!-- Critical Thinking Gymnasium — pin at (776,240), label above -->
+        <rect x="674" y="198" width="204" height="32" rx="2" fill="#e8dcc0" fillOpacity="0.9" stroke="#6a5010" strokeWidth="0.7"/>
+        <text x="776" y="212" fontFamily="'Cinzel', serif" fontSize="10" fontWeight="700" fill="#2c1a06" textAnchor="middle">Critical Thinking</text>
+        <text x="776" y="225" fontFamily="'Cinzel', serif" fontSize="10" fontWeight="700" fill="#2c1a06" textAnchor="middle">Gymnasium</text>
+      
+        <!-- The Naming Place — pin at (930,285), label above -->
+        <rect x="842" y="243" width="176" height="32" rx="2" fill="#e8dcc0" fillOpacity="0.9" stroke="#6a5010" strokeWidth="0.7"/>
+        <text x="930" y="257" fontFamily="'Cinzel', serif" fontSize="10.5" fontWeight="700" fill="#2c1a06" textAnchor="middle">The Naming</text>
+        <text x="930" y="270" fontFamily="'Cinzel', serif" fontSize="10.5" fontWeight="700" fill="#2c1a06" textAnchor="middle">Place</text>
+      
+        <!-- The Monoculture Flatland — pin at (528,597), label below stem -->
+        <rect x="426" y="630" width="204" height="32" rx="2" fill="#e8dcc0" fillOpacity="0.9" stroke="#6a5010" strokeWidth="0.7"/>
+        <text x="528" y="644" fontFamily="'Cinzel', serif" fontSize="10" fontWeight="700" fill="#6a6848" textAnchor="middle">The Monoculture</text>
+        <text x="528" y="657" fontFamily="'Cinzel', serif" fontSize="10" fontWeight="700" fill="#6a6848" textAnchor="middle">Flatland</text>
+      
+        <!-- Main road label -->
+        <rect x="256" y="338" width="168" height="16" rx="2" fill="#e8dcc0" fillOpacity="0.78" stroke="#6a5010" strokeWidth="0.4" transform="rotate(-2,340,346)"/>
+        <text x="340" y="350" fontFamily="'IM Fell English', serif" fontStyle="italic" fontSize="9" fontWeight="700" fill="#8b6914" textAnchor="middle" transform="rotate(-2,340,350)">main route ↑ fast · magnetic</text>
+      
+        <!-- Sea label (small, bottom) -->
+        <text x="115" y="672" fontFamily="'IM Fell English', serif" fontStyle="italic" fontSize="11" fill="#5a4818" opacity="0.5" transform="rotate(-3,115,672)">Sea of Unexplored Resistance</text>
+      
+        <!-- ===== COMPASS ROSE ===== -->
+        <g transform="translate(1000, 660)">
+          <circle r="32" fill="#e8dcc0" stroke="#6a5010" strokeWidth="1.2"/>
+          <circle r="28" fill="none" stroke="#6a5010" strokeWidth="0.5" strokeDasharray="3,3"/>
+          <line x1="0" y1="-28" x2="0" y2="28" stroke="#6a5010" strokeWidth="0.7"/>
+          <line x1="-28" y1="0" x2="28" y2="0" stroke="#6a5010" strokeWidth="0.7"/>
+          <line x1="-20" y1="-20" x2="20" y2="20" stroke="#6a5010" strokeWidth="0.4" opacity="0.5"/>
+          <line x1="20" y1="-20" x2="-20" y2="20" stroke="#6a5010" strokeWidth="0.4" opacity="0.5"/>
+          <polygon points="0,-26 -5,-10 0,-14 5,-10" fill="#c0392b"/>
+          <polygon points="0,-14 -5,-10 0,26 5,-10" fill="#3a2810"/>
+          <circle r="3" fill="#6a5010"/>
+          <text y="-32" fontFamily="'Cinzel', serif" fontSize="8" fontWeight="700" fill="#2c1a06" textAnchor="middle">N</text>
+          <text y="42"  fontFamily="'Cinzel', serif" fontSize="8" fontWeight="700" fill="#2c1a06" textAnchor="middle">S</text>
+          <text x="36" y="3" fontFamily="'Cinzel', serif" fontSize="8" fontWeight="700" fill="#2c1a06" textAnchor="middle">E</text>
+          <text x="-36" y="3" fontFamily="'Cinzel', serif" fontSize="8" fontWeight="700" fill="#2c1a06" textAnchor="middle">W</text>
+        </g>
+      
+        <!-- ===== LEGEND ===== -->
+        <g transform="translate(270, 678)">
+          <rect x="0" y="0" width="460" height="42" rx="3" fill="#e8dcc0" stroke="#6a5010" strokeWidth="1"/>
+          <text x="230" y="13" fontFamily="'Cinzel', serif" fontSize="8.5" fontWeight="700" fill="#2c1a06" textAnchor="middle" letterSpacing="1">LEGEND</text>
+          <circle cx="18" cy="27" r="5" fill="#c0392b" stroke="white" strokeWidth="1.2"/>
+          <text x="27" y="31" fontFamily="'IM Fell English', serif" fontSize="9" fill="#2c1a06">Landmark Pin</text>
+          <line x1="110" y1="27" x2="138" y2="27" stroke="#8b6914" strokeWidth="2.5" opacity="0.6"/>
+          <text x="142" y="31" fontFamily="'IM Fell English', serif" fontSize="9" fill="#2c1a06">Main Route</text>
+          <line x1="218" y1="27" x2="246" y2="27" stroke="#5a3e1b" strokeWidth="1.2" strokeDasharray="5,3"/>
+          <text x="250" y="31" fontFamily="'IM Fell English', serif" fontSize="9" fill="#2c1a06">The Scratch Path</text>
+          <line x1="352" y1="27" x2="380" y2="27" stroke="#c0392b" strokeWidth="1.5" strokeDasharray="5,3"/>
+          <text x="384" y="31" fontFamily="'IM Fell English', serif" fontSize="9" fill="#2c1a06">Warning (oracle drift)</text>
+        </g>
+      
+        <!-- ===== CLICKABLE PINS ===== -->
+      
+        <!-- PIN 1: The Opacity Wall -->
+        <g className="pin-group" data-id="opacity-wall" transform="translate(108,218)" onClick={() => openSidebar('opacity-wall')}>
+          <line x1="0" y1="0" x2="0" y2="22" stroke="#8b0000" strokeWidth="1.8"/>
+          <circle className="pin-circle" cx="0" cy="0" r="10" fill="#c0392b" stroke="white" strokeWidth="2" filter="url(#pin-shadow)"/>
+          <text x="0" y="4" fontFamily="'Cinzel', serif" fontSize="9" fontWeight="700" fill="white" textAnchor="middle">1</text>
+        </g>
+      
+        <!-- PIN 2: The Craft Landscape -->
+        <g className="pin-group" data-id="craft-landscape" transform="translate(468,168)" onClick={() => openSidebar('craft-landscape')}>
+          <line x1="0" y1="0" x2="0" y2="22" stroke="#8b0000" strokeWidth="1.8"/>
+          <circle className="pin-circle" cx="0" cy="0" r="10" fill="#c0392b" stroke="white" strokeWidth="2" filter="url(#pin-shadow)"/>
+          <text x="0" y="4" fontFamily="'Cinzel', serif" fontSize="9" fontWeight="700" fill="white" textAnchor="middle">2</text>
+        </g>
+      
+        <!-- PIN 3: The Scratch Path -->
+        <g className="pin-group" data-id="scratch-path" transform="translate(300,265)" onClick={() => openSidebar('scratch-path')}>
+          <line x1="0" y1="0" x2="0" y2="18" stroke="#8b0000" strokeWidth="1.5"/>
+          <circle className="pin-circle" cx="0" cy="0" r="9" fill="#c0392b" stroke="white" strokeWidth="2" filter="url(#pin-shadow)"/>
+          <text x="0" y="4" fontFamily="'Cinzel', serif" fontSize="9" fontWeight="700" fill="white" textAnchor="middle">3</text>
+        </g>
+      
+        <!-- PIN 4: The Critical Thinking Gymnasium -->
+        <g className="pin-group" data-id="gymnasium" transform="translate(776,240)" onClick={() => openSidebar('gymnasium')}>
+          <line x1="0" y1="0" x2="0" y2="22" stroke="#8b0000" strokeWidth="1.8"/>
+          <circle className="pin-circle" cx="0" cy="0" r="10" fill="#c0392b" stroke="white" strokeWidth="2" filter="url(#pin-shadow)"/>
+          <text x="0" y="4" fontFamily="'Cinzel', serif" fontSize="9" fontWeight="700" fill="white" textAnchor="middle">4</text>
+        </g>
+      
+        <!-- PIN 5: The Oracle -->
+        <g className="pin-group" data-id="oracle" transform="translate(560,95)" onClick={() => openSidebar('oracle')}>
+          <line x1="0" y1="0" x2="0" y2="22" stroke="#8b0000" strokeWidth="1.8"/>
+          <circle className="pin-circle" cx="0" cy="0" r="10" fill="#c0392b" stroke="white" strokeWidth="2" filter="url(#pin-shadow)"/>
+          <text x="0" y="4" fontFamily="'Cinzel', serif" fontSize="9" fontWeight="700" fill="white" textAnchor="middle">5</text>
+        </g>
+      
+        <!-- PIN 6: The Naming Place -->
+        <g className="pin-group" data-id="naming-place" transform="translate(930,285)" onClick={() => openSidebar('naming-place')}>
+          <line x1="0" y1="0" x2="0" y2="22" stroke="#8b0000" strokeWidth="1.8"/>
+          <circle className="pin-circle" cx="0" cy="0" r="10" fill="#c0392b" stroke="white" strokeWidth="2" filter="url(#pin-shadow)"/>
+          <text x="0" y="4" fontFamily="'Cinzel', serif" fontSize="9" fontWeight="700" fill="white" textAnchor="middle">6</text>
+        </g>
+      
+        <!-- PIN 7: The Monoculture Flatland -->
+        <g className="pin-group" data-id="monoculture-flatland" transform="translate(528,597)" onClick={() => openSidebar('monoculture-flatland')}>
+          <line x1="0" y1="0" x2="0" y2="22" stroke="#8b0000" strokeWidth="1.8"/>
+          <circle className="pin-circle" cx="0" cy="0" r="10" fill="#c0392b" stroke="white" strokeWidth="2" filter="url(#pin-shadow)"/>
+          <text x="0" y="4" fontFamily="'Cinzel', serif" fontSize="9" fontWeight="700" fill="white" textAnchor="middle">7</text>
+        </g>
+      
+      </svg>
+      <div className={`map-sidebar${activePin ? ' open' : ''}`}>
+        <button className="sidebar-close" onClick={closeSidebar}>✕</button>
+        <div className="sidebar-inner">
+          {d && (
+            <>
+              <div className="s-tag">{d.tag}</div>
+              <div className="s-title">{d.title}</div>
+              <div className="s-desc">{d.desc}</div>
+              <div className="s-quote">{d.quote}</div>
+              <div className="s-tension-label">⚡ Tension</div>
+              <div className="s-tension">{d.tension}</div>
+            </>
+          )}
+        </div>
+        <div className="sidebar-footer">Table VII · Nina Pavlovska · AI Exploration Café</div>
+      </div>
+    </div>
+  )
+}
